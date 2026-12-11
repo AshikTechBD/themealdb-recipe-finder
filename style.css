@@ -133,6 +133,21 @@ a { text-decoration: none; }
   box-shadow: 0 14px 28px rgba(212, 131, 26, 0.42);
 }
 
+.fav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  margin-left: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: 50rem;
+  background: var(--amber);
+  color: #2a1405;
+  vertical-align: middle;
+}
+
 /* =========================================================
    HERO
    ========================================================= */
@@ -335,6 +350,15 @@ a { text-decoration: none; }
   color: #2a1405;
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(232, 163, 61, 0.4);
+}
+.chip-surprise {
+  background: linear-gradient(150deg, var(--amber), var(--coral));
+  border-color: transparent;
+  color: #2a1405;
+}
+.chip-surprise:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 12px 24px rgba(226, 112, 58, 0.5);
 }
 
 /* Scroll cue */
@@ -678,6 +702,34 @@ a { text-decoration: none; }
 }
 .meal-card:hover .open-chip { opacity: 1; transform: translateY(0); }
 
+.fav-btn {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: #d64541;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.fav-btn:hover { transform: scale(1.12); }
+.fav-btn.active { background: #d64541; color: #fff; }
+.fav-btn.pop { animation: favPop 0.35s ease; }
+@keyframes favPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
 .meal-body {
   display: flex;
   flex-direction: column;
@@ -931,6 +983,21 @@ a { text-decoration: none; }
   white-space: pre-line;
   margin: 0;
 }
+.recipe-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
+.recipe-action {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.55rem 1.15rem;
+  border-radius: 50rem;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.recipe-action:hover { border-color: var(--amber); background: var(--amber-soft); transform: translateY(-2px); }
+.recipe-action.active { background: #d64541; border-color: #d64541; color: #fff; }
 .recipe-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
 .recipe-links a {
   font-size: 0.84rem;

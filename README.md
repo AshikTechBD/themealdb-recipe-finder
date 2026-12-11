@@ -12,6 +12,9 @@ A premium, image-rich recipe search webpage built with **HTML**, **CSS**, **Java
 - 🖼️ Lots of pictures: full-bleed hero photo, an 8-card category browser, a bento-style featured gallery, and rich recipe modals with images + ingredients
 - 🗂️ Browse by **category** (data from `categories.php` + `filter.php`) — click any dish for the full recipe
 - 📖 Detailed recipe modal via `lookup.php` (image, ingredients & measures, instructions, video/source links)
+- ♡ **Favorites** — save any recipe with the heart button (stored in `localStorage`) and reopen them from the nav
+- 🎲 **Surprise me** — instantly fetch a random dish with `random.php` and open its recipe
+- 🔗 **Shareable deep links** (`#recipe=<id>`) plus a one-tap **Copy link** button in the recipe modal
 - 💎 Professional design with Google Fonts (Fraunces + Inter), glassmorphism navbar, animations, gradients and full responsiveness
 - 📎 Header and footer on every view
 

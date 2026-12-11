@@ -4,6 +4,7 @@
 // =========================================================
 
 const API = "https://www.themealdb.com/api/json/v1/1/";
+const FAV_KEY = "forkful-favorites";
 
 // DOM
 const searchForm   = document.getElementById("search-form");
@@ -20,10 +21,16 @@ const categoryGrid = document.getElementById("category-grid");
 const featuredGrid = document.getElementById("featured-grid");
 const featuredSec  = document.getElementById("featured");
 const toTopBtn     = document.getElementById("to-top");
+const favCountEl   = document.getElementById("fav-count");
+const modalFavBtn  = document.getElementById("modal-fav-btn");
+const modalCopyBtn = document.getElementById("modal-copy-btn");
 
 // state
 let allMeals = [];
 let visibleCount = 5;
+let currentView = "search";      // search | category | favorites
+let currentMeal = null;          // full meal currently shown in the modal
+let favorites = loadFavorites(); // id -> full meal object
 
 // =========================================================
 //  Helpers
@@ -60,14 +67,73 @@ function scrollToResults() {
 }
 
 // =========================================================
+//  Favorites (localStorage)
+// =========================================================
+function loadFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem(FAV_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+function persistFavorites() {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch { /* ignore */ }
+}
+function isFav(id) { return Boolean(favorites[id]); }
+function updateFavCount() {
+  if (favCountEl) favCountEl.textContent = Object.keys(favorites).length;
+}
+function findMealById(id) {
+  if (favorites[id]) return favorites[id];
+  const inResults = allMeals.find((m) => m.idMeal === id);
+  if (inResults) return inResults;
+  if (currentMeal && currentMeal.idMeal === id) return currentMeal;
+  return null;
+}
+function refreshFavButtons() {
+  document.querySelectorAll(".fav-btn").forEach((btn) => {
+    const active = isFav(btn.dataset.id);
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.innerHTML = active ? "&#9829;" : "&#9825;";
+  });
+  updateModalFav();
+}
+function toggleFavById(id, btnEl) {
+  const meal = findMealById(id);
+  if (!meal) return;
+  if (favorites[id]) delete favorites[id];
+  else favorites[id] = meal;
+  persistFavorites();
+  updateFavCount();
+  refreshFavButtons();
+  if (btnEl) {
+    btnEl.classList.remove("pop");
+    void btnEl.offsetWidth;
+    btnEl.classList.add("pop");
+  }
+  if (currentView === "favorites") showFavorites(true);
+}
+function updateModalFav() {
+  if (!modalFavBtn) return;
+  const active = currentMeal ? isFav(currentMeal.idMeal) : false;
+  modalFavBtn.classList.toggle("active", active);
+  modalFavBtn.textContent = active ? "♥ Saved" : "♡ Save";
+}
+
+// =========================================================
 //  Search results -> full recipe cards
 // =========================================================
 function renderMeals(meals) {
-  mealGrid.innerHTML = meals.map((meal, i) => `
+  mealGrid.innerHTML = meals.map((meal, i) => {
+    const active = isFav(meal.idMeal);
+    return `
     <article class="meal-card" style="animation-delay:${Math.min(i, 6) * 0.06}s">
       <div class="meal-media">
         <span class="id-chip">ID ${escapeHtml(meal.idMeal)}</span>
         <span class="open-chip">View recipe</span>
+        <button type="button" class="fav-btn ${active ? "active" : ""}" data-id="${escapeHtml(meal.idMeal)}"
+                aria-pressed="${active}" aria-label="Save ${escapeHtml(meal.strMeal)} to favorites">${active ? "&#9829;" : "&#9825;"}</button>
         <img src="${escapeHtml(meal.strMealThumb)}" alt="${escapeHtml(meal.strMeal)}" loading="lazy">
       </div>
       <div class="meal-body">
@@ -82,8 +148,8 @@ function renderMeals(meals) {
           View full recipe <span aria-hidden="true">→</span>
         </button>
       </div>
-    </article>
-  `).join("");
+    </article>`;
+  }).join("");
 }
 
 function renderCategoryResults(meals, category) {
@@ -112,11 +178,11 @@ function updateShowAllButton() {
 //  Search
 // =========================================================
 async function searchMeals(term, count) {
-  // clear previous results and reset to the top of the list
   mealGrid.innerHTML = "";
   showAllBtn.classList.add("d-none");
   allMeals = [];
-  visibleCount = Math.max(1, count);
+  visibleCount = Math.max(1, Math.min(count, 100));
+  currentView = "search";
   if (featuredSec) featuredSec.classList.add("d-none");
 
   resultHead.classList.remove("d-none");
@@ -158,6 +224,7 @@ async function loadCategory(category) {
   mealGrid.innerHTML = "";
   showAllBtn.classList.add("d-none");
   allMeals = [];
+  currentView = "category";
   if (featuredSec) featuredSec.classList.add("d-none");
 
   resultHead.classList.remove("d-none");
@@ -185,6 +252,67 @@ async function loadCategory(category) {
   } catch (err) {
     resultHead.classList.add("d-none");
     setStatus(`<p class="mb-0">⚠️ Could not load category: ${escapeHtml(err.message)}.</p>`);
+  }
+}
+
+// =========================================================
+//  Favorites view
+// =========================================================
+function showFavorites(silent) {
+  const list = Object.values(favorites);
+  showAllBtn.classList.add("d-none");
+  allMeals = [];
+  currentView = "favorites";
+  if (featuredSec) featuredSec.classList.add("d-none");
+  clearStatus();
+  resultHead.classList.remove("d-none");
+
+  if (!list.length) {
+    resultTitle.textContent = "Your favorites";
+    mealGrid.innerHTML = `
+      <div class="empty-state">
+        <span class="empty-emoji">♡</span>
+        <p>No saved recipes yet. Tap the <strong>♡</strong> on any dish to keep it here.</p>
+      </div>`;
+  } else {
+    resultTitle.textContent = `Your favorites · ${list.length} saved`;
+    renderMeals(list);
+  }
+  if (!silent) scrollToResults();
+}
+
+// =========================================================
+//  Surprise me — random recipe
+// =========================================================
+async function surpriseMe() {
+  mealGrid.innerHTML = "";
+  showAllBtn.classList.add("d-none");
+  allMeals = [];
+  currentView = "search";
+  if (featuredSec) featuredSec.classList.add("d-none");
+
+  resultHead.classList.remove("d-none");
+  resultTitle.textContent = "Picking something tasty…";
+  scrollToResults();
+  setStatus(`<div class="spinner-ring"></div><p class="mb-0">Finding a random dish…</p>`);
+
+  try {
+    const res = await fetch(`${API}random.php`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    clearStatus();
+    const meal = data.meals && data.meals[0];
+    if (!meal) throw new Error("No recipe returned");
+
+    allMeals = [meal];
+    visibleCount = 1;
+    resultTitle.textContent = `Random pick · ${meal.strMeal}`;
+    renderMeals([meal]);
+    updateShowAllButton();
+    openRecipe(meal.idMeal);
+  } catch (err) {
+    resultHead.classList.add("d-none");
+    setStatus(`<p class="mb-0">⚠️ Could not find a random dish: ${escapeHtml(err.message)}.</p>`);
   }
 }
 
@@ -232,13 +360,11 @@ async function loadFeatured() {
 
     const picks = shuffle(pool).slice(0, 10);
 
-    // hero background photo
     if (heroBg && picks[0]) {
       heroBg.style.backgroundImage = `url("${picks[0].strMealThumb}")`;
       heroEl.classList.add("loaded");
     }
 
-    // bento gallery
     featuredGrid.innerHTML = picks.map((meal, i) => {
       let cls = "";
       if (i === 0) cls = "big";
@@ -286,7 +412,7 @@ async function openRecipe(id) {
   const modalEl = document.getElementById("recipe-modal");
   const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 
-  // reset + show with a loading placeholder
+  currentMeal = findMealById(id);
   document.getElementById("modal-img").src = "";
   document.getElementById("modal-img").alt = "Loading recipe";
   document.getElementById("modal-id").textContent = `Meal ID ${id}`;
@@ -295,6 +421,7 @@ async function openRecipe(id) {
   document.getElementById("modal-ingredients").innerHTML = "";
   document.getElementById("modal-instructions").textContent = "";
   document.getElementById("modal-links").innerHTML = "";
+  updateModalFav();
   modal.show();
 
   try {
@@ -303,6 +430,7 @@ async function openRecipe(id) {
     const data = await res.json();
     const meal = data.meals && data.meals[0];
     if (!meal) throw new Error("Recipe not found");
+    currentMeal = meal;
 
     document.getElementById("modal-img").src = meal.strMealThumb;
     document.getElementById("modal-img").alt = meal.strMeal;
@@ -316,10 +444,47 @@ async function openRecipe(id) {
     document.getElementById("modal-ingredients").innerHTML = buildIngredientList(meal);
     document.getElementById("modal-instructions").textContent = meal.strInstructions || "No instructions available.";
     document.getElementById("modal-links").innerHTML = buildLinks(meal);
+    updateModalFav();
+    history.replaceState(null, "", `#recipe=${meal.idMeal}`);
   } catch (err) {
     document.getElementById("modal-name").textContent = "Could not load recipe";
     document.getElementById("modal-instructions").textContent = err.message;
   }
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function copyText(text) {
+  return new Promise((resolve) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => resolve(fallbackCopy(text)));
+    } else {
+      resolve(fallbackCopy(text));
+    }
+  });
+}
+
+async function copyRecipeLink() {
+  if (!currentMeal) return;
+  const url = `${location.origin}${location.pathname}#recipe=${currentMeal.idMeal}`;
+  const ok = await copyText(url);
+  modalCopyBtn.textContent = ok ? "✓ Copied!" : "Copy failed";
+  setTimeout(() => { modalCopyBtn.textContent = "⧉ Copy link"; }, 1600);
 }
 
 // =========================================================
@@ -341,22 +506,33 @@ showAllBtn.addEventListener("click", () => {
   scrollToResults();
 });
 
-// delegate "view full recipe" + category tiles
+// delegated clicks: open recipe / category tile / favorite toggle
 document.addEventListener("click", (e) => {
+  const favBtn = e.target.closest(".fav-btn");
+  if (favBtn) { toggleFavById(favBtn.dataset.id, favBtn); return; }
+
   const openBtn = e.target.closest(".meal-open-btn");
   if (openBtn) { openRecipe(openBtn.dataset.id); return; }
+
   const catCard = e.target.closest(".cat-result-card");
   if (catCard) { openRecipe(catCard.dataset.id); }
 });
 
 // quick search chips
-document.querySelectorAll(".chip").forEach((chip) => {
+document.querySelectorAll(".chip[data-term]").forEach((chip) => {
   chip.addEventListener("click", () => {
     searchInput.value = chip.dataset.term;
-    resultCount.value = resultCount.value || 5;
     searchForm.requestSubmit();
   });
 });
+
+document.getElementById("surprise-btn").addEventListener("click", surpriseMe);
+document.getElementById("favorites-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  showFavorites();
+});
+modalFavBtn.addEventListener("click", () => { if (currentMeal) toggleFavById(currentMeal.idMeal); });
+modalCopyBtn.addEventListener("click", copyRecipeLink);
 
 // navbar scroll state
 const nav = document.querySelector(".glass-nav");
@@ -377,7 +553,6 @@ function animateStats() {
     const suffix = el.dataset.suffix || "";
     const duration = 1400;
     const start = performance.now();
-
     function tick(now) {
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
@@ -390,10 +565,7 @@ function animateStats() {
 
 const statsObserver = new IntersectionObserver((entries, obs) => {
   entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      animateStats();
-      obs.disconnect();
-    }
+    if (entry.isIntersecting) { animateStats(); obs.disconnect(); }
   });
 }, { threshold: 0.4 });
 
@@ -403,5 +575,22 @@ if (statsEl) statsObserver.observe(statsEl);
 // =========================================================
 //  Init
 // =========================================================
+updateFavCount();
 loadCategories();
 loadFeatured();
+
+// deep link support: #recipe=<id>
+function handleRecipeHash() {
+  const match = location.hash.match(/recipe=(\d+)/);
+  if (match) openRecipe(match[1]);
+}
+const deepId = (location.hash.match(/recipe=(\d+)/) || [])[1];
+if (deepId) setTimeout(() => openRecipe(deepId), 600);
+window.addEventListener("hashchange", handleRecipeHash);
+
+// clear the hash when the modal closes so the URL stays clean
+document.getElementById("recipe-modal").addEventListener("hidden.bs.modal", () => {
+  if (location.hash.startsWith("#recipe=")) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+});
