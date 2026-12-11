@@ -1,0 +1,239 @@
+/* ===== MealDB Recipe Finder - Custom Styles ===== */
+
+:root {
+  --bg: #fff8f1;
+  --dark: #1f2430;
+  --accent: #f59e0b;
+  --accent-dark: #d97706;
+  --card-shadow: 0 10px 30px rgba(31, 36, 48, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== HEADER ===== */
+.site-header {
+  background: linear-gradient(135deg, #1f2430 0%, #2d3548 60%, #3a4257 100%);
+  color: #fff;
+}
+
+.site-header .navbar {
+  padding: 1rem 0;
+  background: transparent;
+}
+
+.site-header .navbar-brand {
+  color: var(--accent);
+  font-size: 1.4rem;
+  letter-spacing: 0.5px;
+}
+
+.header-hero {
+  padding: 2.5rem 1rem 3.5rem;
+}
+
+.header-hero h1 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.header-hero h1 span { color: var(--accent); }
+
+.header-hero .lead {
+  color: #c7ccd8;
+  margin-bottom: 0;
+}
+
+/* ===== SEARCH SECTION ===== */
+.search-section {
+  background: #fff;
+  border-bottom: 1px solid #eee4d8;
+  padding: 1.75rem 0 1.25rem;
+  box-shadow: 0 6px 20px rgba(31, 36, 48, 0.06);
+  position: relative;
+  z-index: 2;
+}
+
+.search-section .form-control {
+  border-radius: 50rem;
+  border: 2px solid #e5ddd2;
+  padding: 0.65rem 1.25rem;
+}
+
+.search-section .form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.2);
+}
+
+.search-section .btn-warning {
+  border-radius: 50rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1f2430;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.search-section .btn-warning:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+/* ===== RESULTS ===== */
+.result-title {
+  font-weight: 800;
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+  padding-left: 0.9rem;
+  border-left: 5px solid var(--accent);
+}
+
+.meal-card {
+  background: #fff;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  height: 100%;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.meal-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 40px rgba(31, 36, 48, 0.18);
+}
+
+.meal-card .card-img-top {
+  height: 230px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.meal-card .card-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.meal-id {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.meal-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.meal-tags {
+  margin-bottom: 0.75rem;
+}
+
+.meal-tags .badge {
+  font-weight: 600;
+  margin-right: 0.35rem;
+  padding: 0.4em 0.75em;
+}
+
+.badge-category { background: #1f2430; }
+.badge-area { background: var(--accent); color: #1f2430; }
+
+.instruction-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #8a8f9c;
+  margin-bottom: 0.35rem;
+}
+
+.meal-instruction {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #4b5162;
+  background: #fffaf3;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  flex: 1;
+  max-height: 220px;
+  overflow-y: auto;
+  white-space: pre-line;
+}
+
+.meal-instruction::-webkit-scrollbar { width: 6px; }
+.meal-instruction::-webkit-scrollbar-thumb {
+  background: #e0d6c8;
+  border-radius: 3px;
+}
+
+/* ===== STATUS / EMPTY ===== */
+.status {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: #6b7280;
+  font-size: 1.05rem;
+}
+
+.status .emoji { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+
+.spinner-box { text-align: center; padding: 3rem 0; }
+
+.spinner-box .spinner-border {
+  color: var(--accent);
+  width: 3rem;
+  height: 3rem;
+}
+
+/* ===== SHOW ALL BUTTON ===== */
+#show-all-btn {
+  border-radius: 50rem;
+  border-width: 2px;
+  padding: 0.65rem 2.5rem;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+#show-all-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1f2430;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+}
+
+/* ===== FOOTER ===== */
+.site-footer {
+  margin-top: auto;
+  background: var(--dark);
+  color: #c7ccd8;
+}
+
+.site-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.site-footer a:hover { text-decoration: underline; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 576px) {
+  .header-hero { padding: 1.5rem 0.5rem 2.5rem; }
+  .meal-card .card-img-top { height: 200px; }
+  .search-section .btn-warning { margin-top: 0.25rem; }
+}

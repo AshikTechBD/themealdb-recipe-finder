@@ -1,0 +1,128 @@
+// ===== MealDB Recipe Finder =====
+
+const API_BASE = "https://www.themealdb.com/api/json/v1/1/search.php?s=";
+
+const searchForm = document.getElementById("search-form");
+const searchInput = document.getElementById("search-input");
+const resultCountInput = document.getElementById("result-count");
+const mealGrid = document.getElementById("meal-grid");
+const statusEl = document.getElementById("status");
+const showAllBtn = document.getElementById("show-all-btn");
+const resultTitle = document.getElementById("result-title");
+
+let allMeals = [];      // all meals returned by API
+let visibleCount = 5;   // how many the user wants to see
+
+// ----- helpers -----
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function setStatus(html) {
+  statusEl.classList.remove("d-none");
+  statusEl.innerHTML = html;
+}
+
+function clearStatus() {
+  statusEl.classList.add("d-none");
+  statusEl.innerHTML = "";
+}
+
+function renderMeals(meals) {
+  mealGrid.innerHTML = "";
+  meals.forEach((meal) => {
+    const card = document.createElement("div");
+    card.className = "col-sm-6 col-lg-4";
+    card.innerHTML = `
+      <article class="meal-card">
+        <img class="card-img-top" src="${escapeHtml(meal.strMealThumb)}"
+             alt="${escapeHtml(meal.strMeal)}" loading="lazy">
+        <div class="card-body">
+          <span class="meal-id">Meal ID: ${escapeHtml(meal.idMeal)}</span>
+          <h3 class="meal-name">${escapeHtml(meal.strMeal)}</h3>
+          <div class="meal-tags">
+            <span class="badge badge-category">${escapeHtml(meal.strCategory || "General")}</span>
+            <span class="badge badge-area">${escapeHtml(meal.strArea || "World")}</span>
+          </div>
+          <div class="instruction-label">Cooking Instruction</div>
+          <div class="meal-instruction">${escapeHtml(meal.strInstructions || "No instructions available.")}</div>
+        </div>
+      </article>`;
+    mealGrid.appendChild(card);
+  });
+}
+
+function updateShowAllButton() {
+  const remaining = allMeals.length - visibleCount;
+  if (remaining > 0) {
+    showAllBtn.classList.remove("d-none");
+    showAllBtn.textContent = `SHOW ALL (${allMeals.length} meals)`;
+  } else {
+    showAllBtn.classList.add("d-none");
+  }
+}
+
+// ----- search -----
+async function searchMeals(term, count) {
+  // 6. erase previous results + start from top
+  mealGrid.innerHTML = "";
+  showAllBtn.classList.add("d-none");
+  allMeals = [];
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  setStatus(`<div class="spinner-box"><div class="spinner-border" role="status"></div><p class="mt-3">Searching meals for "<strong>${escapeHtml(term)}</strong>"...</p></div>`);
+
+  try {
+    const url = `${API_BASE}${encodeURIComponent(term)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    clearStatus();
+
+    if (!data.meals) {
+      resultTitle.textContent = `Results for "${term}"`;
+      mealGrid.innerHTML = `
+        <div class="status col-12">
+          <span class="emoji">🔍</span>
+          No meals found for "<strong>${escapeHtml(term)}</strong>". Try another word.
+        </div>`;
+      return;
+    }
+
+    allMeals = data.meals;
+    visibleCount = Math.max(1, count);
+
+    resultTitle.textContent = `Results for "${term}" — showing ${Math.min(visibleCount, allMeals.length)} of ${allMeals.length}`;
+
+    // 4b. show only the requested number of meals
+    renderMeals(allMeals.slice(0, visibleCount));
+    updateShowAllButton();
+  } catch (err) {
+    setStatus(`<span class="emoji">⚠️</span> Something went wrong: ${escapeHtml(err.message)}. Please try again.`);
+  }
+}
+
+// ----- events -----
+searchForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const term = searchInput.value.trim();
+  if (!term) return;
+  const count = parseInt(resultCountInput.value, 10) || 5;
+  searchMeals(term, count);
+});
+
+// 5. SHOW ALL -> display the rest of the meals
+showAllBtn.addEventListener("click", () => {
+  renderMeals(allMeals);
+  visibleCount = allMeals.length;
+  showAllBtn.classList.add("d-none");
+  resultTitle.textContent = resultTitle.textContent.replace(/showing.*$/, `showing all ${allMeals.length}`);
+  // scroll to the first card that is newly added
+  mealGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+});
