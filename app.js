@@ -40,8 +40,10 @@ function renderMeals(meals) {
     card.className = "col-sm-6 col-lg-4";
     card.innerHTML = `
       <article class="meal-card">
-        <img class="card-img-top" src="${escapeHtml(meal.strMealThumb)}"
-             alt="${escapeHtml(meal.strMeal)}" loading="lazy">
+        <div class="meal-img-wrap">
+          <img class="card-img-top" src="${escapeHtml(meal.strMealThumb)}"
+               alt="${escapeHtml(meal.strMeal)}" loading="lazy">
+        </div>
         <div class="card-body">
           <span class="meal-id">Meal ID: ${escapeHtml(meal.idMeal)}</span>
           <h3 class="meal-name">Meal Name: ${escapeHtml(meal.strMeal)}</h3>
