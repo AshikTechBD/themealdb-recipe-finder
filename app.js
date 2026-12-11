@@ -5,6 +5,7 @@
 
 const API = "https://www.themealdb.com/api/json/v1/1/";
 const FAV_KEY = "forkful-favorites";
+const RECENT_KEY = "forkful-recent";
 
 // DOM
 const searchForm   = document.getElementById("search-form");
@@ -24,6 +25,11 @@ const toTopBtn     = document.getElementById("to-top");
 const favCountEl   = document.getElementById("fav-count");
 const modalFavBtn  = document.getElementById("modal-fav-btn");
 const modalCopyBtn = document.getElementById("modal-copy-btn");
+const modalPrintBtn = document.getElementById("modal-print-btn");
+const recentWrap   = document.getElementById("recent-searches");
+const recentList   = document.getElementById("recent-list");
+const sortControl  = document.getElementById("sort-control");
+const sortSelect   = document.getElementById("sort-select");
 
 // state
 let allMeals = [];
@@ -31,6 +37,8 @@ let visibleCount = 5;
 let currentView = "search";      // search | category | favorites
 let currentMeal = null;          // full meal currently shown in the modal
 let favorites = loadFavorites(); // id -> full meal object
+let renderedMeals = [];          // meals currently on screen (for sorting)
+let recentSearches = loadRecent();// last search terms
 
 // =========================================================
 //  Helpers
@@ -122,9 +130,77 @@ function updateModalFav() {
 }
 
 // =========================================================
+//  Recent searches
+// =========================================================
+function loadRecent() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; }
+}
+function persistRecent() {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentSearches)); } catch { /* ignore */ }
+}
+function addRecent(term) {
+  const t = String(term || "").trim();
+  if (!t) return;
+  recentSearches = [t, ...recentSearches.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6);
+  persistRecent();
+  renderRecent();
+}
+function removeRecent(term) {
+  recentSearches = recentSearches.filter((x) => x.toLowerCase() !== String(term).toLowerCase());
+  persistRecent();
+  renderRecent();
+}
+function renderRecent() {
+  if (!recentWrap || !recentList) return;
+  if (!recentSearches.length) {
+    recentWrap.hidden = true;
+    recentList.innerHTML = "";
+    return;
+  }
+  recentWrap.hidden = false;
+  recentList.innerHTML = recentSearches.map((t) => `
+    <span class="recent-chip" data-term="${escapeHtml(t)}" role="button" tabindex="0">
+      <span class="rc-term">🕘 ${escapeHtml(t)}</span>
+      <span class="rc-x" data-remove="${escapeHtml(t)}" title="Remove">✕</span>
+    </span>`).join("");
+}
+
+// =========================================================
+//  Sorting + skeleton loaders
+// =========================================================
+function sortMeals(list, mode) {
+  const arr = list.slice();
+  const byName = (a, b) => String(a.strMeal || "").localeCompare(String(b.strMeal || ""));
+  if (mode === "name") arr.sort(byName);
+  else if (mode === "category") arr.sort((a, b) => String(a.strCategory || "").localeCompare(String(b.strCategory || "")) || byName(a, b));
+  else if (mode === "area") arr.sort((a, b) => String(a.strArea || "").localeCompare(String(b.strArea || "")) || byName(a, b));
+  return arr;
+}
+
+function renderSkeletons(count) {
+  const n = Math.min(Math.max(count || 3, 3), 6);
+  let html = "";
+  for (let i = 0; i < n; i++) {
+    html += `
+      <div class="skeleton-card">
+        <div class="skeleton-media"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-85"></div>
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line h-70"></div>
+        </div>
+      </div>`;
+  }
+  mealGrid.innerHTML = html;
+}
+
+// =========================================================
 //  Search results -> full recipe cards
 // =========================================================
 function renderMeals(meals) {
+  renderedMeals = meals.slice();
+  if (sortControl) sortControl.classList.remove("d-none");
   mealGrid.innerHTML = meals.map((meal, i) => {
     const active = isFav(meal.idMeal);
     return `
@@ -153,6 +229,8 @@ function renderMeals(meals) {
 }
 
 function renderCategoryResults(meals, category) {
+  renderedMeals = [];
+  if (sortControl) sortControl.classList.add("d-none");
   mealGrid.innerHTML = meals.map((meal, i) => `
     <button type="button" class="cat-result-card" data-id="${escapeHtml(meal.idMeal)}"
             style="animation-delay:${Math.min(i, 8) * 0.05}s"
@@ -185,11 +263,16 @@ async function searchMeals(term, count) {
   currentView = "search";
   if (featuredSec) featuredSec.classList.add("d-none");
 
+  addRecent(term);
+  if (sortControl) sortControl.classList.add("d-none");
+  if (sortSelect) sortSelect.value = "default";
+
   resultHead.classList.remove("d-none");
   resultTitle.textContent = `Searching "${term}"…`;
   scrollToResults();
 
-  setStatus(`<div class="spinner-ring"></div><p class="mb-0">Searching meals for <strong>${escapeHtml(term)}</strong>…</p>`);
+  clearStatus();
+  renderSkeletons(visibleCount);
 
   try {
     const res = await fetch(`${API}search.php?s=${encodeURIComponent(term)}`);
@@ -229,8 +312,10 @@ async function loadCategory(category) {
 
   resultHead.classList.remove("d-none");
   resultTitle.textContent = `Category: ${category}`;
+  if (sortControl) sortControl.classList.add("d-none");
   scrollToResults();
-  setStatus(`<div class="spinner-ring"></div><p class="mb-0">Loading <strong>${escapeHtml(category)}</strong> dishes…</p>`);
+  clearStatus();
+  renderSkeletons(6);
 
   try {
     const res = await fetch(`${API}filter.php?c=${encodeURIComponent(category)}`);
@@ -266,6 +351,7 @@ function showFavorites(silent) {
   if (featuredSec) featuredSec.classList.add("d-none");
   clearStatus();
   resultHead.classList.remove("d-none");
+  if (sortControl) sortControl.classList.add("d-none");
 
   if (!list.length) {
     resultTitle.textContent = "Your favorites";
@@ -533,6 +619,29 @@ document.getElementById("favorites-link").addEventListener("click", (e) => {
 });
 modalFavBtn.addEventListener("click", () => { if (currentMeal) toggleFavById(currentMeal.idMeal); });
 modalCopyBtn.addEventListener("click", copyRecipeLink);
+modalPrintBtn.addEventListener("click", () => window.print());
+
+// ingredient checklist (tap to check off while cooking)
+document.getElementById("modal-ingredients").addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li) li.classList.toggle("checked");
+});
+
+// sort currently displayed meals
+sortSelect.addEventListener("change", () => {
+  if (!renderedMeals.length) return;
+  renderMeals(sortMeals(renderedMeals, sortSelect.value));
+});
+
+// recent searches: click to search, ✕ to remove
+if (recentList) {
+  recentList.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-remove]");
+    if (rm) { removeRecent(rm.dataset.remove); return; }
+    const chip = e.target.closest(".recent-chip");
+    if (chip) { searchInput.value = chip.dataset.term; searchForm.requestSubmit(); }
+  });
+}
 
 // navbar scroll state
 const nav = document.querySelector(".glass-nav");
@@ -576,6 +685,7 @@ if (statsEl) statsObserver.observe(statsEl);
 //  Init
 // =========================================================
 updateFavCount();
+renderRecent();
 loadCategories();
 loadFeatured();
 

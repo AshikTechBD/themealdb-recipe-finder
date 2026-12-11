@@ -83,6 +83,11 @@
         <button type="button" class="chip" data-term="lamb">Lamb</button>
         <button type="button" class="chip chip-surprise" id="surprise-btn">🎲 Surprise me</button>
       </div>
+
+      <div class="recent-searches" id="recent-searches" hidden>
+        <span class="quick-label">Recent:</span>
+        <div class="recent-list" id="recent-list"></div>
+      </div>
     </div>
 
     <a class="scroll-cue" href="#stats" aria-label="Scroll down">
@@ -144,6 +149,15 @@
           <span class="section-eyebrow">Search results</span>
           <h2 id="result-title" class="section-title">Results</h2>
         </div>
+        <div class="sort-control d-none" id="sort-control">
+          <label for="sort-select">Sort</label>
+          <select id="sort-select" aria-label="Sort results">
+            <option value="default">Default</option>
+            <option value="name">Name A–Z</option>
+            <option value="category">Category</option>
+            <option value="area">Cuisine</option>
+          </select>
+        </div>
       </div>
 
       <div id="meal-grid" class="meal-grid">
@@ -185,6 +199,7 @@
             <div class="recipe-actions">
               <button type="button" id="modal-fav-btn" class="recipe-action">♡ Save</button>
               <button type="button" id="modal-copy-btn" class="recipe-action">⧉ Copy link</button>
+              <button type="button" id="modal-print-btn" class="recipe-action">⎙ Print</button>
             </div>
             <div class="recipe-links" id="modal-links"></div>
           </div>

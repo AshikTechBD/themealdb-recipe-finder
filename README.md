@@ -15,6 +15,7 @@ A premium, image-rich recipe search webpage built with **HTML**, **CSS**, **Java
 - ♡ **Favorites** — save any recipe with the heart button (stored in `localStorage`) and reopen them from the nav
 - 🎲 **Surprise me** — instantly fetch a random dish with `random.php` and open its recipe
 - 🔗 **Shareable deep links** (`#recipe=<id>`) plus a one-tap **Copy link** button in the recipe modal
+- ✨ **Premium UX** — shimmering skeleton loaders, recent-search chips (saved in `localStorage`), result sorting (name/category/cuisine), an interactive ingredient checklist while cooking, and a print-friendly recipe layout
 - 💎 Professional design with Google Fonts (Fraunces + Inter), glassmorphism navbar, animations, gradients and full responsiveness
 - 📎 Header and footer on every view
 
