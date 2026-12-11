@@ -26,28 +26,33 @@
   <!-- SEARCH SECTION -->
   <section class="search-section">
     <div class="container">
-      <form id="search-form" class="row g-2 justify-content-center">
+      <form id="search-form" class="row g-3 justify-content-center align-items-end">
         <div class="col-md-5">
+          <label class="form-label fw-semibold" for="search-input">Search for a meal</label>
           <input type="text" id="search-input" class="form-control form-control-lg"
-                 placeholder="Type a meal name..." required>
+                 placeholder="e.g. chicken, pasta, cake..." required>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3 col-sm-5">
+          <label class="form-label fw-semibold" for="result-count">How many results do you want to see?</label>
           <input type="number" id="result-count" class="form-control form-control-lg"
-                 min="1" max="100" value="5" title="How many results to show"
-                 required>
+                 min="1" max="100" value="5" required>
         </div>
-        <div class="col-md-2 d-grid">
+        <div class="col-md-2 col-sm-5 d-grid">
           <button type="submit" class="btn btn-warning btn-lg fw-bold">Search</button>
         </div>
       </form>
-      <p class="text-center text-muted small mt-2">Enter how many results you want to see in the UI</p>
     </div>
   </section>
 
   <!-- RESULTS -->
   <main class="container my-4">
     <div id="status" class="alert alert-info text-center d-none"></div>
-    <div id="meal-grid" class="row g-4"></div>
+    <div id="meal-grid" class="row g-4">
+      <div class="status col-12">
+        <span class="emoji">🍳</span>
+        Type a meal name above, choose how many results you want, then hit <strong>Search</strong>.
+      </div>
+    </div>
     <div class="text-center my-4">
       <button id="show-all-btn" class="btn btn-outline-warning btn-lg fw-bold d-none">SHOW ALL</button>
     </div>

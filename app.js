@@ -44,9 +44,9 @@ function renderMeals(meals) {
              alt="${escapeHtml(meal.strMeal)}" loading="lazy">
         <div class="card-body">
           <span class="meal-id">Meal ID: ${escapeHtml(meal.idMeal)}</span>
-          <h3 class="meal-name">${escapeHtml(meal.strMeal)}</h3>
+          <h3 class="meal-name">Meal Name: ${escapeHtml(meal.strMeal)}</h3>
           <div class="meal-tags">
-            <span class="badge badge-category">${escapeHtml(meal.strCategory || "General")}</span>
+            <span class="badge badge-category">Title: ${escapeHtml(meal.strCategory || meal.strMeal)}</span>
             <span class="badge badge-area">${escapeHtml(meal.strArea || "World")}</span>
           </div>
           <div class="instruction-label">Cooking Instruction</div>
