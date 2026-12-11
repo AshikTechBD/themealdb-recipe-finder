@@ -3,83 +3,227 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MealDB Recipe Finder</title>
+  <title>Forkful — Recipe Finder</title>
+  <meta name="description" content="Forkful is a beautiful recipe finder powered by TheMealDB. Search thousands of dishes, browse by category and discover your next favorite meal.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="site-header">
-    <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
-    <nav class="navbar navbar-expand-lg">
-      <div class="container">
-        <a class="navbar-brand fw-bold" href="#">🍽️ MealDB Recipe Finder</a>
-        <span class="badge bg-warning text-dark">TheMealDB API</span>
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar navbar-expand-xl glass-nav fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#top">
+        <span class="brand-mark">🍳</span>
+        <span class="brand-text">Fork<em>ful</em></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="nav-toggler-bar"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
+          <li class="nav-item"><a class="nav-link" href="#top">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#categories">Categories</a></li>
+          <li class="nav-item"><a class="nav-link" href="#featured">Featured</a></li>
+          <li class="nav-item"><a class="nav-link" href="#results">Search</a></li>
+          <li class="nav-item ms-xl-3">
+            <a class="btn btn-amber btn-sm px-3" href="https://www.themealdb.com" target="_blank" rel="noopener">TheMealDB ↗</a>
+          </li>
+        </ul>
       </div>
-    </nav>
-    <div class="header-hero text-center">
-      <div class="hero-emojis" aria-hidden="true">🍕 🍔 🍜 🍰 🥗</div>
-      <h1>Find Your <span>Perfect Meal</span></h1>
-      <p class="lead">Search thousands of recipes from TheMealDB</p>
     </div>
+  </nav>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="top">
+    <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-grain" aria-hidden="true"></div>
+
+    <div class="container hero-inner">
+      <span class="hero-eyebrow"><span class="dot"></span> Powered by TheMealDB · 100% free recipes</span>
+      <h1 class="hero-title">Discover your next<br><em>favourite meal.</em></h1>
+      <p class="hero-sub">Thousands of dishes from every corner of the world — search, browse and cook something unforgettable tonight.</p>
+
+      <form id="search-form" class="search-panel" autocomplete="off">
+        <div class="search-field grow">
+          <span class="field-icon">🔎</span>
+          <div class="field-body">
+            <label for="search-input">What are you craving?</label>
+            <input type="text" id="search-input" placeholder="chicken, pasta, cake, seafood…" required>
+          </div>
+        </div>
+        <div class="search-divider"></div>
+        <div class="search-field count">
+          <span class="field-icon">🍽️</span>
+          <div class="field-body">
+            <label for="result-count">Results</label>
+            <input type="number" id="result-count" min="1" max="100" value="5" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-search">
+          <span>Search</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      <div class="quick-chips">
+        <span class="quick-label">Popular:</span>
+        <button type="button" class="chip" data-term="chicken">Chicken</button>
+        <button type="button" class="chip" data-term="beef">Beef</button>
+        <button type="button" class="chip" data-term="pasta">Pasta</button>
+        <button type="button" class="chip" data-term="seafood">Seafood</button>
+        <button type="button" class="chip" data-term="dessert">Dessert</button>
+        <button type="button" class="chip" data-term="lamb">Lamb</button>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#stats" aria-label="Scroll down">
+      <span></span>
+    </a>
   </header>
 
-  <!-- SEARCH SECTION -->
-  <section class="search-section">
+  <!-- ================= STATS ================= -->
+  <section class="stats-strip" id="stats">
     <div class="container">
-      <form id="search-form" class="row g-3 justify-content-center align-items-end">
-        <div class="col-md-5">
-          <label class="form-label fw-semibold" for="search-input">Search for a meal</label>
-          <input type="text" id="search-input" class="form-control form-control-lg"
-                 placeholder="e.g. chicken, pasta, cake..." required>
-        </div>
-        <div class="col-md-3 col-sm-5">
-          <label class="form-label fw-semibold" for="result-count">How many results do you want to see?</label>
-          <input type="number" id="result-count" class="form-control form-control-lg"
-                 min="1" max="100" value="5" required>
-        </div>
-        <div class="col-md-2 col-sm-5 d-grid">
-          <button type="submit" class="btn btn-warning btn-lg fw-bold">Search</button>
-        </div>
-      </form>
+      <div class="stats-grid">
+        <div class="stat"><span class="stat-num" data-count="300">0</span><span class="stat-label">Recipes</span></div>
+        <div class="stat"><span class="stat-num" data-count="14">0</span><span class="stat-label">Categories</span></div>
+        <div class="stat"><span class="stat-num" data-count="25">0</span><span class="stat-label">Cuisines</span></div>
+        <div class="stat"><span class="stat-num" data-count="0" data-suffix="%">0%</span><span class="stat-label">Free Forever</span></div>
+      </div>
     </div>
   </section>
 
-  <!-- RESULTS -->
-  <main class="container my-4">
-    <div id="status" class="alert alert-info text-center d-none"></div>
-    <h2 id="result-title" class="result-title d-none">Results</h2>
-    <div id="meal-grid" class="row g-4">
-      <div class="status col-12">
-        <span class="emoji">🍳</span>
-        Type a meal name above, choose how many results you want, then hit <strong>Search</strong>.
+  <!-- ================= CATEGORIES ================= -->
+  <section class="section categories-section" id="categories">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Browse the menu</span>
+          <h2 class="section-title">Cook by <em>category</em></h2>
+        </div>
+        <p class="section-note">Tap a category to explore its dishes, then open any plate for the full recipe.</p>
+      </div>
+      <div id="category-grid" class="category-grid">
+        <!-- filled by JS -->
       </div>
     </div>
-    <div class="text-center my-4">
-      <button id="show-all-btn" class="btn btn-outline-warning btn-lg fw-bold d-none">SHOW ALL</button>
-    </div>
+  </section>
 
-    <!-- FEATURED DISHES (pictures from API) -->
-    <section id="featured" class="featured-section">
-      <h2 class="result-title">Explore Popular Dishes</h2>
-      <p class="text-muted mb-3">Tap any dish to see its full recipe</p>
-      <div id="featured-grid" class="row g-3"></div>
-    </section>
+  <!-- ================= FEATURED ================= -->
+  <section class="section featured-section" id="featured">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Hand-picked</span>
+          <h2 class="section-title">Explore <em>popular dishes</em></h2>
+        </div>
+        <p class="section-note">A little taste of everything — tap any dish to see the full recipe.</p>
+      </div>
+      <div id="featured-grid" class="bento">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <main class="section results-section" id="results">
+    <div class="container">
+      <div id="status" class="status-box d-none" role="status" aria-live="polite"></div>
+
+      <div class="section-head result-head d-none" id="result-head">
+        <div>
+          <span class="section-eyebrow">Search results</span>
+          <h2 id="result-title" class="section-title">Results</h2>
+        </div>
+      </div>
+
+      <div id="meal-grid" class="meal-grid">
+        <div class="welcome-card">
+          <div class="welcome-art" aria-hidden="true">
+            <span>🍕</span><span>🍜</span><span>🥗</span><span>🍰</span><span>🌮</span>
+          </div>
+          <h3>Ready when you are</h3>
+          <p>Type a meal name above, choose how many results you want, then hit <strong>Search</strong>.</p>
+        </div>
+      </div>
+
+      <div class="show-all-wrap">
+        <button id="show-all-btn" class="btn-show-all d-none">
+          <span>Show all meals</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="site-footer text-center">
-    <div class="footer-emojis" aria-hidden="true">🥑 🌮 🍣 🥞 🍦 🥘</div>
-    <div class="container py-4">
-      <p class="mb-1 fw-bold">🍽️ MealDB Recipe Finder</p>
-      <p class="mb-0 small">Data provided by <a href="https://www.themealdb.com" target="_blank" rel="noopener">TheMealDB</a> &copy; 2026</p>
+  <!-- ================= RECIPE MODAL ================= -->
+  <div class="modal fade" id="recipe-modal" tabindex="-1" aria-hidden="true" aria-labelledby="modal-name">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content recipe-modal">
+        <button type="button" class="recipe-close" data-bs-dismiss="modal" aria-label="Close">✕</button>
+        <div class="recipe-modal-body">
+          <div class="recipe-media">
+            <img id="modal-img" src="" alt="">
+          </div>
+          <div class="recipe-info">
+            <span class="meal-id" id="modal-id"></span>
+            <h3 id="modal-name" class="recipe-name"></h3>
+            <div class="recipe-tags" id="modal-tags"></div>
+            <h4 class="recipe-subhead">Ingredients</h4>
+            <ul class="ingredient-list" id="modal-ingredients"></ul>
+            <h4 class="recipe-subhead">Instructions</h4>
+            <p class="recipe-instructions" id="modal-instructions"></p>
+            <div class="recipe-links" id="modal-links"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#top">🍳 Fork<em>ful</em></a>
+        <p>A beautiful way to find your next favourite meal. Built with plain HTML, CSS, JavaScript and a pinch of Bootstrap.</p>
+        <div class="footer-social" aria-hidden="true">🍳 🥘 🍲 🥗 🍰</div>
+      </div>
+      <div class="footer-col">
+        <h5>Explore</h5>
+        <a href="#top">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#featured">Featured dishes</a>
+        <a href="#results">Search</a>
+      </div>
+      <div class="footer-col">
+        <h5>Good to know</h5>
+        <a href="https://www.themealdb.com" target="_blank" rel="noopener">TheMealDB API</a>
+        <a href="https://www.themealdb.com/api.php" target="_blank" rel="noopener">API docs</a>
+        <a href="https://www.themealdb.com" target="_blank" rel="noopener">Submit a recipe</a>
+        <a href="#results">How it works</a>
+      </div>
+      <div class="footer-col footer-cta">
+        <h5>Hungry yet?</h5>
+        <p>Jump back to the top and search your favourite dish.</p>
+        <a href="#top" class="btn btn-amber btn-sm px-3">Start searching ↑</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p class="mb-0">© 2026 Forkful · Recipe data by <a href="https://www.themealdb.com" target="_blank" rel="noopener">TheMealDB</a></p>
+        <p class="mb-0">Made with <span class="heart">♥</span> for people who love food</p>
+      </div>
     </div>
   </footer>
+
+  <button id="to-top" class="to-top" aria-label="Back to top">↑</button>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
