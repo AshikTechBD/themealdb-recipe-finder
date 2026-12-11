@@ -72,6 +72,8 @@ async function searchMeals(term, count) {
   // 6. erase previous results + start from top
   mealGrid.innerHTML = "";
   showAllBtn.classList.add("d-none");
+  resultTitle.classList.remove("d-none");
+  resultTitle.textContent = `Searching for "${term}"...`;
   allMeals = [];
   window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -87,6 +89,7 @@ async function searchMeals(term, count) {
 
     if (!data.meals) {
       resultTitle.textContent = `Results for "${term}"`;
+      resultTitle.classList.add("d-none");
       mealGrid.innerHTML = `
         <div class="status col-12">
           <span class="emoji">🔍</span>
@@ -104,6 +107,7 @@ async function searchMeals(term, count) {
     renderMeals(allMeals.slice(0, visibleCount));
     updateShowAllButton();
   } catch (err) {
+    resultTitle.classList.add("d-none");
     setStatus(`<span class="emoji">⚠️</span> Something went wrong: ${escapeHtml(err.message)}. Please try again.`);
   }
 }
